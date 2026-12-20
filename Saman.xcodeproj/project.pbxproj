@@ -11,6 +11,7 @@
 		F4460CE62F84207100949A76 /* RevenueCat in Frameworks */ = {isa = PBXBuildFile; productRef = F4460CE52F84207100949A76 /* RevenueCat */; };
 		F4460CE72F84207100949A76 /* RevenueCatUI in Frameworks */ = {isa = PBXBuildFile; productRef = F4460CE82F84207100949A76 /* RevenueCatUI */; };
 		F4460CE92F85000100949A76 /* PostHog in Frameworks */ = {isa = PBXBuildFile; productRef = F4460CEA2F85000100949A76 /* PostHog */; };
+		A11E000A2F841F5600949A01 /* ShareExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A11E00012F841F5600949A01 /* ShareExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -28,12 +29,34 @@
 			remoteGlobalIDString = F4460CB62F841F5600949A76;
 			remoteInfo = Saman;
 		};
+		A11E000C2F841F5600949A01 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = F4460CAF2F841F5600949A76 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A11E00062F841F5600949A01;
+			remoteInfo = ShareExtension;
+		};
 /* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		A11E000B2F841F5600949A01 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				A11E000A2F841F5600949A01 /* ShareExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		F4460CB72F841F5600949A76 /* Saman.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Saman.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		F4460CC42F841F5800949A76 /* SamanTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SamanTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		F4460CCE2F841F5800949A76 /* SamanUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SamanUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A11E00012F841F5600949A01 /* ShareExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ShareExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -44,6 +67,13 @@
 				Secrets.xcconfig,
 			);
 			target = F4460CB62F841F5600949A76 /* Saman */;
+		};
+		A11E000E2F841F5600949A01 /* Exceptions for "ShareExtension" folder in "ShareExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = A11E00062F841F5600949A01 /* ShareExtension */;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
@@ -64,6 +94,14 @@
 		F4460CD12F841F5800949A76 /* SamanUITests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = SamanUITests;
+			sourceTree = "<group>";
+		};
+		A11E00022F841F5600949A01 /* ShareExtension */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				A11E000E2F841F5600949A01 /* Exceptions for "ShareExtension" folder in "ShareExtension" target */,
+			);
+			path = ShareExtension;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -94,6 +132,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A11E00032F841F5600949A01 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -103,6 +148,7 @@
 				F4460CB92F841F5600949A76 /* Saman */,
 				F4460CC72F841F5800949A76 /* SamanTests */,
 				F4460CD12F841F5800949A76 /* SamanUITests */,
+				A11E00022F841F5600949A01 /* ShareExtension */,
 				F4460CB82F841F5600949A76 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -113,6 +159,7 @@
 				F4460CB72F841F5600949A76 /* Saman.app */,
 				F4460CC42F841F5800949A76 /* SamanTests.xctest */,
 				F4460CCE2F841F5800949A76 /* SamanUITests.xctest */,
+				A11E00012F841F5600949A01 /* ShareExtension.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -127,10 +174,12 @@
 				F4460CB32F841F5600949A76 /* Sources */,
 				F4460CB42F841F5600949A76 /* Frameworks */,
 				F4460CB52F841F5600949A76 /* Resources */,
+				A11E000B2F841F5600949A01 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				A11E000D2F841F5600949A01 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				F4460CB92F841F5600949A76 /* Saman */,
@@ -192,6 +241,28 @@
 			productReference = F4460CCE2F841F5800949A76 /* SamanUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
+		A11E00062F841F5600949A01 /* ShareExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A11E00092F841F5600949A01 /* Build configuration list for PBXNativeTarget "ShareExtension" */;
+			buildPhases = (
+				A11E00052F841F5600949A01 /* Sources */,
+				A11E00032F841F5600949A01 /* Frameworks */,
+				A11E00042F841F5600949A01 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				A11E00022F841F5600949A01 /* ShareExtension */,
+			);
+			name = ShareExtension;
+			packageProductDependencies = (
+			);
+			productName = ShareExtension;
+			productReference = A11E00012F841F5600949A01 /* ShareExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -212,6 +283,9 @@
 					F4460CCD2F841F5800949A76 = {
 						CreatedOnToolsVersion = 26.4;
 						TestTargetID = F4460CB62F841F5600949A76;
+					};
+					A11E00062F841F5600949A01 = {
+						CreatedOnToolsVersion = 26.4;
 					};
 				};
 			};
@@ -237,6 +311,7 @@
 				F4460CB62F841F5600949A76 /* Saman */,
 				F4460CC32F841F5800949A76 /* SamanTests */,
 				F4460CCD2F841F5800949A76 /* SamanUITests */,
+				A11E00062F841F5600949A01 /* ShareExtension */,
 			);
 		};
 /* End PBXProject section */
@@ -257,6 +332,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		F4460CCC2F841F5800949A76 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A11E00042F841F5600949A01 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -287,6 +369,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A11E00052F841F5600949A01 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -299,6 +388,11 @@
 			isa = PBXTargetDependency;
 			target = F4460CB62F841F5600949A76 /* Saman */;
 			targetProxy = F4460CCF2F841F5800949A76 /* PBXContainerItemProxy */;
+		};
+		A11E000D2F841F5600949A01 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A11E00062F841F5600949A01 /* ShareExtension */;
+			targetProxy = A11E000C2F841F5600949A01 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -687,6 +781,68 @@
 			};
 			name = Release;
 		};
+		A11E00072F841F5600949A01 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 108;
+				DEAD_CODE_STRIPPING = YES;
+				DEVELOPMENT_TEAM = 6KTSZRW2J6;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ShareExtension/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Samaan;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.8.2;
+				PRODUCT_BUNDLE_IDENTIFIER = com.samanpantry.Saman.Share;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = auto;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1";
+			};
+			name = Debug;
+		};
+		A11E00082F841F5600949A01 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 108;
+				DEAD_CODE_STRIPPING = YES;
+				DEVELOPMENT_TEAM = 6KTSZRW2J6;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ShareExtension/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Samaan;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.8.2;
+				PRODUCT_BUNDLE_IDENTIFIER = com.samanpantry.Saman.Share;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = auto;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -722,6 +878,15 @@
 			buildConfigurations = (
 				F4460CDF2F841F5800949A76 /* Debug */,
 				F4460CE02F841F5800949A76 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A11E00092F841F5600949A01 /* Build configuration list for PBXNativeTarget "ShareExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A11E00072F841F5600949A01 /* Debug */,
+				A11E00082F841F5600949A01 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
