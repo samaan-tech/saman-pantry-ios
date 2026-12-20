@@ -39,6 +39,9 @@ struct RecipeCaptureView: View {
     @State private var captureGeneration = UUID()
     @State private var showPaywall = false
     @State private var showStillWorking = false
+    /// Set when the share extension opened capture with a link. Extract starts once.
+    private let importedLink: String?
+    @State private var didStartImportedExtract = false
 
     enum Phase { case idle, extracting, reviewing, adding, done }
 
@@ -50,7 +53,9 @@ struct RecipeCaptureView: View {
 
     /// Screenshot / UI-test entry: skip the live extract-recipe call and open
     /// the review screen with canned ingredients (including "haldi, andaza se").
-    init(demoReview: ExtractedRecipe? = nil) {
+    init(demoReview: ExtractedRecipe? = nil, importedLink: String? = nil) {
+        let trimmedImport = importedLink?.trimmingCharacters(in: .whitespacesAndNewlines)
+        self.importedLink = (trimmedImport?.isEmpty == false) ? trimmedImport : nil
         if let demoReview {
             _phase = State(initialValue: .reviewing)
             _recipeTitle = State(initialValue: demoReview.title)
@@ -78,8 +83,8 @@ struct RecipeCaptureView: View {
         _extractingFromLink = State(initialValue: false)
         _capturedSource = State(initialValue: "")
         _capturedSourceKind = State(initialValue: .transcript)
-        _recipeLink = State(initialValue: "")
-        _resumeExtractAfterAuth = State(initialValue: false)
+            _recipeLink = State(initialValue: self.importedLink ?? "")
+            _resumeExtractAfterAuth = State(initialValue: false)
         _recorder = StateObject(wrappedValue: RecipeAudioRecorder())
         _pendingRecording = State(initialValue: nil)
         _showAudioPicker = State(initialValue: false)
@@ -173,6 +178,7 @@ struct RecipeCaptureView: View {
             .onAppear {
                 captureIsActive = true
                 resumePendingExtraction()
+                startImportedExtractIfNeeded()
             }
             .onDisappear { cancelCapture() }
             .heycatchScreen("Recipe Capture")
@@ -588,6 +594,13 @@ struct RecipeCaptureView: View {
     }
 
     /// Resumes an extraction that was deferred for sign-in, once auth has finished and the view is active.
+    /// A shared link uses the same extract button path: consent, sign-in, then the server.
+    private func startImportedExtractIfNeeded() {
+        guard importedLink != nil, !didStartImportedExtract, phase == .idle else { return }
+        didStartImportedExtract = true
+        startCaptureTask { await runExtraction() }
+    }
+
     private func resumePendingExtraction() {
         guard captureIsActive, !appEnv.isAuthPresented,
               appEnv.auth.isSignedIn, resumeExtractAfterAuth else { return }

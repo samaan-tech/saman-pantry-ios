@@ -7,6 +7,8 @@ struct RootView: View {
     @State private var selectedTab: AppTab
     @State private var showScreenshotRecipeReview: Bool
     @State private var showScreenshotPaywall: Bool
+    @State private var showImportedCapture = false
+    @State private var importedCaptureLink: String?
 
     private enum AppTab: Hashable {
         case home, pantry, lists, recipes
@@ -67,10 +69,17 @@ struct RootView: View {
             } else {
                 tabShell
                     .onAppear {
+                        presentImportedCaptureIfReady()
                         if ScreenshotLaunchConfiguration.current.skipsAuth { return }
                         appEnv.reconcileLocalStore(currentUserID: appEnv.auth.currentUserID)
                     }
             }
+        }
+        .onChange(of: appEnv.recipeImportRequest) { _, _ in
+            presentImportedCaptureIfReady()
+        }
+        .onChange(of: hasCompletedOnboarding) { _, completed in
+            if completed { presentImportedCaptureIfReady() }
         }
         .task { await appEnv.auth.startListening() }
         .onChange(of: scenePhase) { _, phase in
@@ -95,6 +104,23 @@ struct RootView: View {
             SamaanPaywallView()
                 .accessibilityIdentifier("screenshot.paywall")
         }
+        .sheet(isPresented: $showImportedCapture, onDismiss: { importedCaptureLink = nil }) {
+            if let importedCaptureLink {
+                RecipeCaptureView(importedLink: importedCaptureLink)
+            }
+        }
+    }
+
+    /// Presents capture only after the tab shell is up. A share that arrives
+    /// during splash or onboarding stays on the environment until then.
+    private func presentImportedCaptureIfReady() {
+        guard hasCompletedOnboarding,
+              appEnv.auth.hasCheckedInitialSession,
+              !appEnv.auth.isRecoveringPassword,
+              case .link(let url) = appEnv.pendingRecipeImport else { return }
+        importedCaptureLink = url.absoluteString
+        appEnv.pendingRecipeImport = nil
+        showImportedCapture = true
     }
 
     private var tabShell: some View {

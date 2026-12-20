@@ -59,6 +59,11 @@ struct SamaanApp: App {
                     bindPurchases(to: userID)
                 }
                 .onOpenURL { url in
+                    if let imported = IncomingRecipeImport.parse(url) {
+                        appEnv.pendingRecipeImport = imported
+                        appEnv.recipeImportRequest += 1
+                        return
+                    }
                     if routeFamilyJoin(url) { return }
                     Task { await appEnv.auth.handleAuthURL(url) }
                 }

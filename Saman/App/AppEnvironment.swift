@@ -18,6 +18,10 @@ final class AppEnvironment {
     var pendingFamilyJoin: String?
     /// Set with pendingFamilyJoin so RecipesView can switch to the Families shelf.
     var familyJoinRequest = 0
+    /// Link or movie handed over by the share extension. Cleared when capture is presented.
+    var pendingRecipeImport: IncomingRecipeImport?
+    /// Bumped with pendingRecipeImport so RootView can present capture.
+    var recipeImportRequest = 0
 
     @MainActor
     init(
