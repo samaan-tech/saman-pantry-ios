@@ -9,13 +9,25 @@ final class ShareViewController: UIViewController {
 
     private func forward() async {
         defer { extensionContext?.completeRequest(returningItems: nil) }
-        guard let item = extensionContext?.inputItems.first as? NSExtensionItem,
-              let provider = item.attachments?.first else { return }
-        guard let shared = await sharedURL(from: provider) else { return }
+        guard let shared = await firstSharedURL() else { return }
         var parts = URLComponents(string: "samaan://import")
         parts?.queryItems = [URLQueryItem(name: "url", value: shared.absoluteString)]
         guard let open = parts?.url else { return }
         openHost(open)
+    }
+
+    /// Safari can attach more than one URL for a single page share, including
+    /// a redirect source such as hersheyland.com beside www.hersheyland.com.
+    private func firstSharedURL() async -> URL? {
+        let items = (extensionContext?.inputItems as? [NSExtensionItem]) ?? []
+        for item in items {
+            for provider in item.attachments ?? [] {
+                if let url = await sharedURL(from: provider) {
+                    return url
+                }
+            }
+        }
+        return nil
     }
 
     private func sharedURL(from provider: NSItemProvider) async -> URL? {
@@ -29,7 +41,6 @@ final class ShareViewController: UIViewController {
            let url = Self.httpURL(from: item) {
             return url
         }
-        // Movie files are handled in a later task. A movie-only share completes without opening.
         return nil
     }
 

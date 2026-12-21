@@ -14,6 +14,8 @@ jobs:
         run: python3 ci_scripts/test_check_secrets.py
       - name: Check for private API keys
         run: ci_scripts/check_secrets.sh
+      - name: Check Share Extension activation rule
+        run: python3 ci_scripts/check_share_extension.py
       - name: Validate asset catalog JSON
         run: |
           python3 - <<'PY'
