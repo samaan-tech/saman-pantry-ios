@@ -3,8 +3,9 @@
 
 Safari commonly hands the share sheet two public.url values for one page
 (redirects such as hersheyland.com -> www.hersheyland.com, or a canonical
-URL plus an alternate). NSExtensionActivationSupportsWebURLWithMaxCount is
-a maximum: a value of 1 hides the extension when Safari shares two URLs.
+URL plus an alternate), and may also attach text. Dictionary activation
+rules hide the extension when those extra items exceed a MaxCount of 1.
+A predicate that matches any public.url keeps Samaan visible.
 TRUEPREDICATE would show the extension, but App Store validation rejects it.
 """
 
@@ -16,9 +17,6 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 PLIST_PATH = REPO_ROOT / "ShareExtension" / "Info.plist"
-
-# Safari has been observed to share two URLs for one page. Keep headroom.
-MIN_WEB_URL_COUNT = 2
 
 
 def activation_rule(plist: dict) -> object:
@@ -51,19 +49,28 @@ def main() -> int:
                 "predicate activation rule must allow one or more URL items "
                 "(use @count >= 1, not == 1)"
             )
-    elif isinstance(rule, dict):
-        max_urls = rule.get("NSExtensionActivationSupportsWebURLWithMaxCount")
-        if not isinstance(max_urls, int) or max_urls < MIN_WEB_URL_COUNT:
+        if ".@count == 1" in compact:
             errors.append(
-                "NSExtensionActivationSupportsWebURLWithMaxCount must be "
-                f">= {MIN_WEB_URL_COUNT} so Safari shares with two URLs still match; "
-                f"found {max_urls!r}"
+                "predicate activation rule must not require exactly one URL; "
+                "Safari often shares two"
             )
+    elif isinstance(rule, dict):
+        errors.append(
+            "use a predicate NSExtensionActivationRule that matches public.url; "
+            "dictionary MaxCount rules hid Samaan on Safari shares"
+        )
         movie_count = rule.get("NSExtensionActivationSupportsMovieWithMaxCount")
         if movie_count:
             errors.append(
                 "movie activation is declared, but ShareViewController does not "
                 "import movies yet"
+            )
+        webpage_count = rule.get("NSExtensionActivationSupportsWebPageWithMaxCount")
+        if webpage_count and not plist.get("NSExtension", {}).get(
+            "NSExtensionAttributes", {}
+        ).get("NSExtensionJavaScriptPreprocessingFile"):
+            errors.append(
+                "webpage activation requires NSExtensionJavaScriptPreprocessingFile"
             )
     else:
         errors.append(f"unsupported NSExtensionActivationRule type: {type(rule).__name__}")
