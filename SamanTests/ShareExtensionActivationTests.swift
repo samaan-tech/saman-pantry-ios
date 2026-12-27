@@ -1,8 +1,9 @@
 import Foundation
 import Testing
 
-/// Safari can hand the share sheet two URLs for one page. The extension
-/// activation rule has to keep Samaan visible in that case.
+/// Safari can hand the share sheet two URLs for one page, plus extra
+/// attachments such as text. The extension activation rule has to keep
+/// Samaan visible in that case.
 struct ShareExtensionActivationTests {
     private func activationRule() throws -> Any {
         let file = URL(fileURLWithPath: #filePath)
@@ -23,16 +24,11 @@ struct ShareExtensionActivationTests {
         let rule = try activationRule()
         #expect((rule as? String) != "TRUEPREDICATE")
 
-        if let predicate = rule as? String {
-            #expect(predicate.contains("public.url"))
-            #expect(predicate.contains("@count >= 1") || predicate.contains("@count > 0"))
-            #expect(!predicate.contains("@count == 1"))
-            return
-        }
-
-        let dictionary = try #require(rule as? [String: Any])
-        let maxURLs = try #require(dictionary["NSExtensionActivationSupportsWebURLWithMaxCount"] as? Int)
-        #expect(maxURLs >= 2)
-        #expect(dictionary["NSExtensionActivationSupportsMovieWithMaxCount"] == nil)
+        let predicate = try #require(rule as? String)
+        let compact = predicate.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        #expect(compact.contains("public.url"))
+        #expect(compact.contains("@count >= 1") || compact.contains("@count > 0"))
+        #expect(!compact.contains("@count == 1"))
+        #expect(!compact.contains("TRUEPREDICATE"))
     }
 }
