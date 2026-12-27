@@ -1,22 +1,19 @@
 # Project Memory
-Last updated: 2026-11-24 | Branch: main
-Memory health: 9/10
-Last updated: 2026-11-27 | Branch: main
-Memory health: 9/10
-Last updated: 2026-11-28 | Branch: main
+Last updated: 2026-12-27 | Branch: samaan/share-and-a11y
 Memory health: 8/10
 
 ## Project Overview
 Samaan Pantry: iOS pantry app for one desi kitchen. SwiftUI + SwiftData + Supabase `mcknboqvblbonmaebmjg` + RevenueCat. Legal entity: Saman Technologies LLC dba Samaan Technologies. Bundle `com.samanpantry.Saman` and `samanpantry.com` stay single-a. Paid tier: Samaan Pro. THESIS.md wins product arguments.
 
 ## Where We Left Off
-- **App Store:** **Samaan Pantry 1.8 is live**, released 2026-11-24 (Community opt-in, #98; build 218). Verified with Apple's public lookup in US, GB, CA, IN, PK, AE, AU, and SG. 1.7 went live 2026-11-23. 1 rating (US) as of 2026-11-24.
-- **Product Hunt:** launch 1329488 submitted 2026-11-24, scheduled for Sunday 2026-12-06 00:00 Pacific. Copy and status in `docs/launch/copy.md`.
-- **main:** marketing **1.8.1** after #104 (1.8 from #98 is live). Train through 1.6 plus server transcription PRs A–D (#83/#84/#86/#92/#93), dark/tinted icons (#90), gallery review doc (#91), `revenuecat-sync` on v1 subscribers (#94), Community opt-in (#98). Xcode Cloud supplies build numbers; `CURRENT_PROJECT_VERSION` in the pbxproj is not the App Store Connect build number.
-- **Server (verified 2026-11-24 via the Supabase connector):** project ACTIVE_HEALTHY. Org on the **Pro plan** since 2026-11-25 (verified). `extract-recipe` **version 23** is live and byte-identical to `main` at #85 (billing, URL extraction, audio route, speech prompt rules 4-6, alternatives stay one ingredient). v20 = #84 and v19 = #83 are rollbacks. All migrations on `main` are applied, including `20261123000000_community_opt_in`. Also live: `delete-account` v13, `revenuecat-sync` v11 (#94, matches the repo file line for line), `revenuecat-webhook` v11, and `asr-bakeoff` v6 (not in the repo; leftover from the engine bake-off). **Live `revenuecat-webhook` is a hand-deployed variant, not the repo file:** it ignores sandbox events but ignores `TRANSFER` (no donor revoke), unlike #78 on `main`. Secret names are not visible to the connector; confirm in the dashboard.
-- **Server transcription (spec `docs/server-transcription-spec.md`):** PRs A–D are on `main` and shipped from 1.7. PR A (#83) live in v19+. PR B (#84) + alternatives (#85) live in v21 and later. PR C (#86) records AAC to a file and uploads it; Apple recognizer gone. PR D (#92/#93) is consent v2, PrivacyInfo audio, and store-listing drafts. 1.3 and earlier transcribed on device.
-- **Next immediate step:** before the Product Hunt launch, the owner confirms auth email SMTP and rate limits and turns on leaked password protection. Supabase is on Pro and ElevenLabs on Creator (both 2026-11-25, verified). Webhook #78 vs the live variant is still open. Nothing goes to App Review without Haaris's explicit OK.
-- **Open question:** owner-console items below are unconfirmed; ask, don't assume.
+- **App Store:** **1.8.1 is what shipped**, released 2026-11-29 (Apple public lookup, US). 1.8 was 2026-11-24. One US rating, 5.0, as of 2026-11-24. Do not invent a newer count.
+- **main:** marketing **1.8.2** (#107, 7 Dec) plus the Safari share sheet (#108, #109). Not submitted. Do not bump unless App Store Connect has closed the 1.8.2 train. Xcode Cloud supplies build numbers. `CURRENT_PROJECT_VERSION` is not the App Store build number.
+- **Share sheet (checked 2026-12-27, no code change):** Safari can attach two URLs. `ShareViewController.lastSharedURL` keeps the last http(s) URL. `SamaanApp.onOpenURL` returns on `IncomingRecipeImport.parse` before family join and before auth. `samaan://auth-callback` and `samanpantry.com/join/...` still parse as nil. Activation rule is a `public.url` predicate, not MaxCount 1, and not TRUEPREDICATE.
+- **Product Hunt:** launch 1329488 was scheduled 2026-12-06 00:00 Pacific. That date has passed. Outcome unknown. Do not invent results. Copy remains in `docs/launch/copy.md`.
+- **iOS CI:** run 51827082189 (25 Dec, #108 on main) is red because `xcodebuild` was cancelled with no runner (`runner_id` 0, no steps). Not a test failure. The workflow has no `timeout-minutes`, so it was not shortened. Static checks, including the share-extension rule, passed. Re-run before any archive. Do not weaken the activation check.
+- **Accessibility:** draft #106 (Dynamic Type, stock bars, dark contrast) still merged cleanly onto current main. This branch carries it. No further layout rewrite. Paywall close, VoiceOver labels, and 44 pt targets were already in #104 / 1.8.1.
+- **Server (last verified 2026-11-24):** project was ACTIVE_HEALTHY, org on Pro, ElevenLabs on Creator. `extract-recipe` v23 matched `main` at #85. Live `revenuecat-webhook` is still the hand deploy that ignores `TRANSFER` (no donor revoke), unlike #78. `asr-bakeoff` v6 is live and not in the repo. Owner steps: `CHECKLIST.md`. This branch does not deploy functions or migrations.
+- **Next step:** run `CHECKLIST.md`, re-run iOS CI, then decide on an 1.8.2 upload that includes the share sheet. Nothing goes to App Review without an explicit yes.
 
 ## Completed
 - 2026-11-27 Product Hunt brag video built with /brag: `brag-output/brag.mp4` (1920x1080, 26.2s, poster baked as frame 0). Six scenes from real screenshots, colorsets, fonts and in-app copy. Music is a placeholder, see Known issues.
@@ -39,18 +36,18 @@ Samaan Pantry: iOS pantry app for one desi kitchen. SwiftUI + SwiftData + Supaba
 - 2026-08-23..09-05 Foundation: pull-sync + tombstones (local dirty wins), recipe `updatedAt` + tombstones, extract-recipe JWT + quota, in-app password recovery, iPhone-only, PrivacyInfo in the synchronized group, "Flag as low below" copy, `PantryListView` / `AddPantryView` / `ItemRepository` / `PricesView` deleted, live legal URLs, expert skill on main (#5).
 - 2026-04 THESIS.md + foundation (#2 restock writeback; the Reorder tab was deleted later, restock is mark-bought).
 ## Active Work
-- [ ] Product Hunt launch 2026-12-06 00:00 PT (launch 1329488)
+- [ ] Product Hunt launch 1329488 was scheduled 2026-12-06. Date passed. Outcome unknown. Do not invent a result.
 - [ ] Swap the brag video's placeholder music for a licensed culturally appropriate track, then re-render (see Known issues)
 - [ ] Owner, confirm don't assume: `REVENUECAT_SECRET_API_KEY` set (else Pro is metered as free)
 - [x] `revenuecat-sync` #94 deployed (v11, verified 2026-11-24)
 - [x] Supabase org on Pro; ElevenLabs on Creator (2026-11-25, verified)
-- [ ] Owner, before the 2026-12-06 Product Hunt launch: auth email SMTP and rate limits; turn on leaked password protection
+- [ ] Owner: auth email SMTP and rate limits; turn on leaked password protection (`CHECKLIST.md`)
 - [x] Product Hunt launch submitted, scheduled 2026-12-06 00:00 Pacific
 - [ ] Decide: deploy repo `revenuecat-webhook` (#78, TRANSFER donor revoke) over the hand-deployed variant
 - [ ] Delete `asr-bakeoff` from prod if the bake-off is done
 - [ ] Owner: family-books remaining go-steps (AASA, webhook auth, App Privacy for 1.7)
 - [x] Hosted `samanpantry.com/privacy` covers HeyCatch, family cookbooks, and server transcription (updated 2026-11-21, verified 2026-11-24)
-- [x] 1.7 live 2026-11-23; 1.8 live 2026-11-24
+- [x] 1.7 live 2026-11-23; 1.8 live 2026-11-24; **1.8.1 live 2026-11-29**
 - [x] #78 on `main`: ignore sandbox RevenueCat webhooks; revoke TRANSFER donors (not the live variant)
 - [x] Server transcription PR A (#83) merged and live
 - [x] Server transcription PR B (#84) merged, live in v20
@@ -102,7 +99,7 @@ Samaan Pantry: iOS pantry app for one desi kitchen. SwiftUI + SwiftData + Supaba
 - [x] 1.0 through 1.3 on the App Store; Samaan Pro since 1.2
 - [x] Billing split + onboarding + community-book URL opt-in + HeyCatch + family cookbooks on `main` (1.6)
 - [x] 1.7 (2026-11-23) and 1.8 (2026-11-24) on the App Store
-- [ ] Product Hunt launch 2026-12-06; owner pre-launch checks in Active Work
+- [ ] Product Hunt 2026-12-06 date has passed (outcome unknown); owner checks in `CHECKLIST.md`
 - [ ] Household mode only after 500 WAU + 30% asking + sync stable
 
 ## Strategic decisions (do not reopen)
@@ -126,6 +123,7 @@ Samaan Pantry: iOS pantry app for one desi kitchen. SwiftUI + SwiftData + Supaba
 ## Key Files
 | File | Purpose |
 |------|---------|
+| CHECKLIST.md | Owner console steps: Auth, webhook #78, delete asr-bakeoff. No deploy from this branch |
 | THESIS.md | Product forcing function |
 | docs/billing-and-extract-quota.md | Pro, grandfathered vs lifetime extract, RC identity, 402/503, deploy order |
 | docs/analytics.md | Supabase `events` + HeyCatch bind/outbox |
