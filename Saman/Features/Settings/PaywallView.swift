@@ -7,22 +7,38 @@ import RevenueCat
 ///
 /// Lifetime packages are hidden. Live cards use StoreKit localized prices.
 /// Static $7.99 / $59.99 labels are screenshot fixtures only.
+/// Free-trial CTA and disclosure appear only when RevenueCat reports the
+/// user eligible and StoreKit returns a free-trial introductory discount.
 struct SamaanPaywallView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.appEnv) private var appEnv
 
     var trigger: PaywallTrigger = .settings
+    /// Preview and screenshot override. Live loads ignore this and use
+    /// RevenueCat eligibility plus StoreKit introductory discounts.
+    var previewConfiguration: PaywallPreviewConfiguration? = nil
 
     @State private var packages: [Package] = []
     @State private var selectedPackageID: String?
+    @State private var introEligibility: [String: IntroEligibilityStatus] = [:]
     @State private var isLoading = true
     @State private var isPurchasing = false
     @State private var isRestoring = false
     @State private var loadFailed = false
     @State private var errorMessage: String?
 
+    init(
+        trigger: PaywallTrigger = .settings,
+        previewConfiguration: PaywallPreviewConfiguration? = nil
+    ) {
+        self.trigger = trigger
+        self.previewConfiguration = previewConfiguration
+            ?? PaywallPreviewConfiguration.fromLaunchArguments()
+    }
+
     private var usesScreenshotFixtures: Bool {
-        ScreenshotLaunchConfiguration.current.scene == .paywall
+        previewConfiguration != nil
+            || ScreenshotLaunchConfiguration.current.scene == .paywall
             || ScreenshotLaunchConfiguration.current.isUITesting
     }
 
@@ -116,17 +132,18 @@ struct SamaanPaywallView: View {
                         if isPurchasing {
                             ProgressView().tint(Color.surfaceDoodh)
                         } else {
-                            Text(FreeLimits.paywallCallToAction)
+                            Text(callToAction)
                         }
                     }
                     .buttonStyle(SamaanPrimaryButtonStyle())
                     .disabled(selectedPackage == nil || isPurchasing || isRestoring)
                     .accessibilityIdentifier("paywall.cta")
 
-                    Text(FreeLimits.paywallRenewalDisclaimer)
-                        .font(.system(size: 12))
+                    Text(renewalDisclaimer)
+                        .font(.system(size: selectedFreeTrial == nil ? 12 : 13))
                         .foregroundStyle(Color.inkKohlSoft)
                         .multilineTextAlignment(.center)
+                        .accessibilityIdentifier("paywall.disclaimer")
                 }
 
                 if let errorMessage {
@@ -279,7 +296,7 @@ struct SamaanPaywallView: View {
             )
         }
         .buttonStyle(.plain)
-        .disabled(option.package == nil)
+        .disabled(option.package == nil && !usesScreenshotFixtures)
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
@@ -313,10 +330,72 @@ struct SamaanPaywallView: View {
         packages.first(where: { $0.identifier == selectedPackageID })
     }
 
+    private var selectedFreeTrial: PaywallFreeTrialOffer? {
+        if let previewConfiguration {
+            return previewConfiguration.trialEligible ? .previewTwoWeeks : nil
+        }
+        guard let product = selectedPackage?.storeProduct else { return nil }
+        return PaywallOfferCopy.eligibleFreeTrial(
+            discount: product.introductoryDiscount,
+            eligibility: introEligibility[product.productIdentifier]
+        )
+    }
+
+    private var selectedLocalizedPrice: String? {
+        if let price = selectedPackage?.storeProduct.localizedPriceString, !price.isEmpty {
+            return price
+        }
+        guard usesScreenshotFixtures else { return nil }
+        if selectedPackageID == displayPackages.first(where: { $0.title == "Yearly" })?.id {
+            return FreeLimits.yearlyPriceFixture
+        }
+        if selectedPackageID == displayPackages.first(where: { $0.title == "Monthly" })?.id {
+            return FreeLimits.monthlyPriceFixture
+        }
+        return nil
+    }
+
+    private var selectedBillingPeriod: PaywallBillingPeriod? {
+        if let unit = selectedPackage?.storeProduct.subscriptionPeriod?.unit {
+            return PaywallBillingPeriod(unit)
+        }
+        guard usesScreenshotFixtures else { return nil }
+        if displayPackages.first(where: { $0.id == selectedPackageID })?.title == "Yearly" {
+            return .year
+        }
+        if displayPackages.first(where: { $0.id == selectedPackageID })?.title == "Monthly" {
+            return .month
+        }
+        return nil
+    }
+
+    private var callToAction: String {
+        guard selectedFreeTrial != nil, selectedLocalizedPrice != nil, selectedBillingPeriod != nil else {
+            return FreeLimits.paywallCallToAction
+        }
+        return PaywallOfferCopy.callToAction(eligibleTrial: selectedFreeTrial)
+    }
+
+    private var renewalDisclaimer: String {
+        PaywallOfferCopy.renewalDisclaimer(
+            eligibleTrial: selectedFreeTrial,
+            localizedPrice: selectedLocalizedPrice,
+            billingPeriod: selectedBillingPeriod
+        )
+    }
+
     private func loadOffering() async {
         isLoading = true
         loadFailed = false
         errorMessage = nil
+        introEligibility = [:]
+        if previewConfiguration != nil {
+            packages = []
+            loadFailed = false
+            selectedPackageID = displayPackages.first?.id
+            isLoading = false
+            return
+        }
         do {
             let offering = try await appEnv.purchases.currentOffering()
             // Lifetime is retired from this paywall. Keep monthly + yearly only.
@@ -332,11 +411,15 @@ struct SamaanPaywallView: View {
                 selectedPackageID = available.first(where: { $0.packageType == .annual })?.identifier
                     ?? available.first(where: { $0.packageType == .monthly })?.identifier
                     ?? displayPackages.first?.id
+                introEligibility = await appEnv.purchases.introOfferEligibility(
+                    productIdentifiers: available.map(\.storeProduct.productIdentifier)
+                )
             }
         } catch {
             AppLogger.error("[Paywall] offerings: \(error)")
             packages = []
             selectedPackageID = nil
+            introEligibility = [:]
             if usesScreenshotFixtures {
                 loadFailed = false
                 selectedPackageID = displayPackages.first?.id
@@ -392,4 +475,31 @@ struct SamaanPaywallView: View {
         let priceLabel: String
         let badge: String?
     }
+}
+
+/// Screenshot and preview stand-in. Live paywall loads do not use this.
+struct PaywallPreviewConfiguration: Equatable, Sendable {
+    var trialEligible: Bool
+
+    static func fromLaunchArguments(
+        _ arguments: [String] = ProcessInfo.processInfo.arguments
+    ) -> PaywallPreviewConfiguration? {
+        if arguments.contains("-PaywallPreviewTrialEligible") {
+            return PaywallPreviewConfiguration(trialEligible: true)
+        }
+        if arguments.contains("-PaywallPreviewTrialIneligible") {
+            return PaywallPreviewConfiguration(trialEligible: false)
+        }
+        return nil
+    }
+}
+
+#Preview("Paywall trial eligible") {
+    SamaanPaywallView(previewConfiguration: PaywallPreviewConfiguration(trialEligible: true))
+        .environment(\.appEnv, AppEnvironment(modelContainer: .preview))
+}
+
+#Preview("Paywall not eligible") {
+    SamaanPaywallView(previewConfiguration: PaywallPreviewConfiguration(trialEligible: false))
+        .environment(\.appEnv, AppEnvironment(modelContainer: .preview))
 }

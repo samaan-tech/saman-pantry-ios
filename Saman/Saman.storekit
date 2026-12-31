@@ -38,7 +38,12 @@
           "familyShareable" : false,
           "groupNumber" : 1,
           "internalID" : "saman.pro.monthly",
-          "introductoryOffer" : null,
+          "introductoryOffer" : {
+            "internalID" : "saman.pro.monthly.trial",
+            "numberOfPeriods" : 1,
+            "paymentMode" : "free",
+            "subscriptionPeriod" : "P2W"
+          },
           "localizations" : [
             {
               "description" : "Unlimited voice extractions. Every rescued recipe stays in your cookbook.",
@@ -63,7 +68,12 @@
           "familyShareable" : false,
           "groupNumber" : 1,
           "internalID" : "saman.pro.yearly",
-          "introductoryOffer" : null,
+          "introductoryOffer" : {
+            "internalID" : "saman.pro.yearly.trial",
+            "numberOfPeriods" : 1,
+            "paymentMode" : "free",
+            "subscriptionPeriod" : "P2W"
+          },
           "localizations" : [
             {
               "description" : "Unlimited voice extractions. Every rescued recipe stays in your cookbook.",

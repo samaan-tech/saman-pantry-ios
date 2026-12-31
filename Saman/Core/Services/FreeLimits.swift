@@ -46,6 +46,10 @@ enum FreeLimits {
     /// `Package.storeProduct.localizedPriceString`.
     static let monthlyPriceLabel = "$7.99 / month"
     static let yearlyPriceLabel = "$59.99 / year"
+    /// Price-only fixture strings for screenshot / preview trial disclosure.
+    /// Live paywall copy uses `Package.storeProduct.localizedPriceString`.
+    static let monthlyPriceFixture = "$7.99"
+    static let yearlyPriceFixture = "$59.99"
     static let yearlySavingsLabel = "save 37%"
 
     static let proBenefits: [ProBenefit] = [
@@ -70,6 +74,7 @@ enum FreeLimits {
             paywallRenewalDisclaimer,
             paywallContextExtractionLimit,
             monthlyPriceLabel, yearlyPriceLabel, yearlySavingsLabel,
+            monthlyPriceFixture, yearlyPriceFixture,
         ] + proBenefits.flatMap { [$0.title, $0.subtitle] }
     }
 

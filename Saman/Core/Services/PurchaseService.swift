@@ -168,6 +168,19 @@ final class PurchaseService {
         return offerings.current
     }
 
+    /// StoreKit / RevenueCat intro-offer eligibility keyed by product identifier.
+    /// Unknown, ineligible, and missing-offer statuses are treated as not eligible
+    /// so the paywall never promises a trial the store will not honor.
+    func introOfferEligibility(
+        productIdentifiers: [String]
+    ) async -> [String: IntroEligibilityStatus] {
+        guard !productIdentifiers.isEmpty else { return [:] }
+        let result = await Purchases.shared.checkTrialOrIntroDiscountEligibility(
+            productIdentifiers: productIdentifiers
+        )
+        return result.mapValues(\.status)
+    }
+
     /// Purchases `package`. Returns whether Pro is active afterward.
     /// User cancellation is not an error — it returns `false`.
     @discardableResult
